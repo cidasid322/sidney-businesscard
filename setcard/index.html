@@ -1643,34 +1643,50 @@ const load=src=>new Promise((res,rej)=>{if(!src)return res(null);const i=new Ima
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
 function fit(c,text,max,size,weight){let s=size;do{c.font=weight+' '+s+'px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';if(c.measureText(text).width<=max)break;s-=2;}while(s>14);return s;}
 async function compose(qr){
-  const W=1080,H=1500,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
-  const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0d3fa8');g.addColorStop(.55,'#0a2a6e');g.addColorStop(1,'#061634');c.fillStyle=g;c.fillRect(0,0,W,H);
-  const glow=c.createRadialGradient(W*.8,140,10,W*.8,140,520);glow.addColorStop(0,'#5dbeff40');glow.addColorStop(1,'#5dbeff00');c.fillStyle=glow;c.fillRect(0,0,W,H);
-  c.strokeStyle='#b4d9ff66';c.lineWidth=3;rr(c,24,24,W-48,H-48,48);c.stroke();
-  const logo=await load(document.querySelector('.brand-logo')?.src);
-  if(logo){c.drawImage(logo,80,78,128,78);}
-  c.fillStyle='#ffffff';c.font='650 34px "Noto Sans TC","PingFang TC",sans-serif';c.textBaseline='middle';c.fillText('三立集團',236,104);
-  c.fillStyle='#cfe2ff';c.font='500 16px sans-serif';c.fillText('S E T   G R O U P',238,140);
+  const W=1080,H=1480,HERO=760,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  const F='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  c.fillStyle='#f3f7fd';c.fillRect(0,0,W,H);
+  c.save();rr(c,0,0,W,HERO,0);c.clip();
+  const g=c.createLinearGradient(0,0,W,HERO);g.addColorStop(0,'#1a5fe0');g.addColorStop(.5,'#0d3a9c');g.addColorStop(1,'#071f5c');c.fillStyle=g;c.fillRect(0,0,W,HERO);
+  c.save();c.globalAlpha=.06;c.fillStyle="#8cc4ff";c.transform(1,0,-.45,1,0,0);
+  for(let y=0;y<HERO;y+=96)for(let x=-200;x<W+600;x+=320){c.fillRect(x+((y/96)%2?160:0),y,160,48);}
+  c.restore();
+  const glow=c.createRadialGradient(W*.78,HERO*.45,20,W*.78,HERO*.45,460);glow.addColorStop(0,'#6fd0ff55');glow.addColorStop(1,'#6fd0ff00');c.fillStyle=glow;c.fillRect(0,0,W,HERO);
   const photo=await load($('portraitImage')?.getAttribute('src'));
-  const cx=176,cy=330,R=110;
-  if(photo){const s=photo.naturalWidth*.56,sx=photo.naturalWidth*.5-s/2+photo.naturalWidth*.03;
-    const bg=c.createLinearGradient(cx-R,cy-R,cx+R,cy+R);bg.addColorStop(0,'#eaf5ff');bg.addColorStop(1,'#9fc9ff');c.fillStyle=bg;c.beginPath();c.arc(cx,cy,R,0,Math.PI*2);c.fill();
-    c.save();c.beginPath();c.arc(cx,cy,R,0,Math.PI*2);c.clip();c.drawImage(photo,sx,0,s,s,cx-R,cy-R,R*2,R*2);c.restore();
-    c.strokeStyle='#ffffff';c.lineWidth=6;c.beginPath();c.arc(cx,cy,R,0,Math.PI*2);c.stroke();}
-  const tx=photo?330:80,tw=W-tx-80;
+  if(photo){const sh=photo.naturalHeight*.72,sw=photo.naturalWidth,dh=HERO-90,dw=dh*sw/sh;c.drawImage(photo,0,0,sw,sh,W-dw+40,90,dw,dh);}
+  c.strokeStyle='#bfe6ff';c.lineWidth=4;c.globalAlpha=.7;c.beginPath();c.moveTo(-20,HERO-70);c.bezierCurveTo(300,HERO+10,700,HERO-10,W+20,HERO-210);c.stroke();c.globalAlpha=1;
+  c.restore();
+  const logo=await load(document.querySelector('.brand-logo')?.src);
+  if(logo)c.drawImage(logo,72,64,118,72);
+  c.fillStyle='#ffffff';c.textBaseline='middle';c.font='650 30px '+F;c.fillText('三立集團',214,88);
+  c.fillStyle='#d2e6ff';c.font='500 14px '+F;c.fillText('S E T    G R O U P',215,122);
+  c.strokeStyle='#ffffff55';c.lineWidth=2;c.beginPath();c.moveTo(200,70);c.lineTo(200,134);c.stroke();
+  c.textBaseline='alphabetic';
   const name=$('personName')?.textContent||'',en=$('personEn')?.hidden?'':($('personEn')?.textContent||'');
-  c.fillStyle='#ffffff';fit(c,name,tw,76,'750');c.textBaseline='alphabetic';c.fillText(name,tx,320);
-  if(en){c.fillStyle='#d7eaff';fit(c,en,tw,34,'400');c.fillText(en,tx,372);}
+  const lx=86,tw=photo?520:W-170;
+  const bar=c.createLinearGradient(0,250,0,380);bar.addColorStop(0,'#53caff');bar.addColorStop(1,'#f1fbff');c.fillStyle=bar;rr(c,64,262,6,118,3);c.fill();
+  c.fillStyle='#ffffff';fit(c,name,tw,96,'800');c.fillText(name,lx,345);
+  if(en){c.fillStyle='#d7eaff';fit(c,en,tw,38,'400');c.fillText(en,lx,398);}
   const titles=($('jobTitle')?.hidden?'':$('jobTitle').innerText||'').split('\n').filter(Boolean);
-  let ty=510;c.fillStyle='#ffffff';for(const t of titles){fit(c,t,W-160,36,'600');c.fillText(t,80,ty);ty+=52;}
-  const qy=Math.max(ty+20,600),qs=620,qx=(W-qs)/2;
-  c.fillStyle='#ffffff';c.shadowColor='#00000055';c.shadowBlur=30;rr(c,qx-30,qy,qs+60,qs+60,36);c.fill();c.shadowBlur=0;
-  c.imageSmoothingEnabled=false;c.drawImage(qr,qx,qy+30,qs,qs);c.imageSmoothingEnabled=true;
+  let ty=500;c.fillStyle='#ffffff';for(const t of titles){fit(c,t,tw,36,'650');c.fillText(t,lx,ty);ty+=54;}
+  const tE=($('titleEn')?.hidden?'':$('titleEn').innerText||'').split('\n').filter(Boolean);
+  c.fillStyle='#bed8fa';for(const t of tE){fit(c,t,tw,22,'400');c.fillText(t,lx,ty+6);ty+=32;}
   const url=$('urlTab')?.getAttribute('aria-pressed')==='true';
-  c.fillStyle='#ffffff';c.textAlign='center';c.font='600 34px "Noto Sans TC","PingFang TC",sans-serif';
-  c.fillText(url?'掃描開啟我的電子名片':'掃描加入聯絡人',W/2,qy+qs+130);
-  c.fillStyle='#a9c8ee';c.font='400 22px "Noto Sans TC",sans-serif';
-  const comp=$('companyFooter')?.textContent||'三立電視股份有限公司';c.fillText(comp,W/2,H-70);c.textAlign='left';
+  const qs=470,px=72,py=HERO+70;
+  c.fillStyle='#ffffff';c.shadowColor='#0a2a6e30';c.shadowBlur=40;c.shadowOffsetY=12;rr(c,px,py,qs+56,qs+56,36);c.fill();c.shadowBlur=0;c.shadowOffsetY=0;
+  c.strokeStyle='#d7e6fa';c.lineWidth=2;rr(c,px,py,qs+56,qs+56,36);c.stroke();
+  c.imageSmoothingEnabled=false;c.drawImage(qr,px+28,py+28,qs,qs);c.imageSmoothingEnabled=true;
+  const rx=px+qs+56+56,rw=W-rx-64;
+  c.fillStyle='#124cce';c.font='700 15px '+F;c.fillText(url?'D I G I T A L   C A R D':'A D D   C O N T A C T',rx,py+70);
+  c.fillStyle='#091b38';let y2=py+130;
+  for(const line of (url?['掃描開啟','我的電子名片']:['掃描加入','我的聯絡資料'])){fit(c,line,rw,40,'750');c.fillText(line,rx,y2);y2+=56;}
+  c.fillStyle='#53caff';rr(c,rx,y2-14,56,5,3);c.fill();
+  c.fillStyle='#5c7294';c.font='400 20px '+F;y2+=34;
+  const hint=url?['用手機相機對準 QR Code，','即可開啟名片、影片與聯絡方式。']:['用手機相機掃描，','即可將聯絡資料存入通訊錄。'];
+  for(const h of hint){fit(c,h,rw,20,'400');c.fillText(h,rx,y2);y2+=32;}
+  if(url){c.fillStyle='#124cce';const u=(JSON.parse($('profile-data').textContent).publicUrl||'').replace(/^https?:\/\//,'').replace(/\/$/,'');fit(c,u,rw,19,'600');c.fillText(u,rx,y2+16);}
+  c.fillStyle='#8aa0bf';c.font='400 19px '+F;c.textAlign='center';
+  c.fillText($('companyFooter')?.textContent||'三立電視股份有限公司',W/2,H-48);c.textAlign='left';
   return cv;
 }
 document.addEventListener('click',async e=>{
