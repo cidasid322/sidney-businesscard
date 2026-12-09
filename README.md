@@ -12,6 +12,7 @@
 | `setv_poster.jpg` | 三立影片封面 |
 | （YouTube 內嵌） | 「AI 影像服務」分頁：創造智能 YouTube 影片 `v_shQAC90Uo`，點擊後才載入 |
 | `sidney-lin.vcf` | 「存入通訊錄」下載的聯絡人檔（含大頭照） |
+| `setcard/index.html` | SET CARD 2.0 客製影片版名片（https://sidney-businesscard.netlify.app/setcard/） |
 | `_headers` | Netlify 設定：讓手機正確辨識 .vcf 通訊錄檔 |
 
 ## 更新方式
