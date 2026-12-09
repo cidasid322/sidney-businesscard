@@ -1637,5 +1637,52 @@ function render(i){
 data.forEach((g,i)=>{const b=el('button','vtab',g.tab||('影片 '+(i+1)));b.type='button';b.setAttribute('role','tab');b.onclick=()=>render(i);tabs.append(b)});
 render(0);
 })();</script>
+<script id="qr-frame-download">(function(){
+const $=id=>document.getElementById(id);
+const load=src=>new Promise((res,rej)=>{if(!src)return res(null);const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src;});
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function fit(c,text,max,size,weight){let s=size;do{c.font=weight+' '+s+'px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';if(c.measureText(text).width<=max)break;s-=2;}while(s>14);return s;}
+async function compose(qr){
+  const W=1080,H=1500,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0d3fa8');g.addColorStop(.55,'#0a2a6e');g.addColorStop(1,'#061634');c.fillStyle=g;c.fillRect(0,0,W,H);
+  const glow=c.createRadialGradient(W*.8,140,10,W*.8,140,520);glow.addColorStop(0,'#5dbeff40');glow.addColorStop(1,'#5dbeff00');c.fillStyle=glow;c.fillRect(0,0,W,H);
+  c.strokeStyle='#b4d9ff66';c.lineWidth=3;rr(c,24,24,W-48,H-48,48);c.stroke();
+  const logo=await load(document.querySelector('.brand-logo')?.src);
+  if(logo){c.drawImage(logo,80,78,128,78);}
+  c.fillStyle='#ffffff';c.font='650 34px "Noto Sans TC","PingFang TC",sans-serif';c.textBaseline='middle';c.fillText('三立集團',236,104);
+  c.fillStyle='#cfe2ff';c.font='500 16px sans-serif';c.fillText('S E T   G R O U P',238,140);
+  const photo=await load($('portraitImage')?.getAttribute('src'));
+  const cx=176,cy=330,R=110;
+  if(photo){const s=photo.naturalWidth*.56,sx=photo.naturalWidth*.5-s/2+photo.naturalWidth*.03;
+    const bg=c.createLinearGradient(cx-R,cy-R,cx+R,cy+R);bg.addColorStop(0,'#eaf5ff');bg.addColorStop(1,'#9fc9ff');c.fillStyle=bg;c.beginPath();c.arc(cx,cy,R,0,Math.PI*2);c.fill();
+    c.save();c.beginPath();c.arc(cx,cy,R,0,Math.PI*2);c.clip();c.drawImage(photo,sx,0,s,s,cx-R,cy-R,R*2,R*2);c.restore();
+    c.strokeStyle='#ffffff';c.lineWidth=6;c.beginPath();c.arc(cx,cy,R,0,Math.PI*2);c.stroke();}
+  const tx=photo?330:80,tw=W-tx-80;
+  const name=$('personName')?.textContent||'',en=$('personEn')?.hidden?'':($('personEn')?.textContent||'');
+  c.fillStyle='#ffffff';fit(c,name,tw,76,'750');c.textBaseline='alphabetic';c.fillText(name,tx,320);
+  if(en){c.fillStyle='#d7eaff';fit(c,en,tw,34,'400');c.fillText(en,tx,372);}
+  const titles=($('jobTitle')?.hidden?'':$('jobTitle').innerText||'').split('\n').filter(Boolean);
+  let ty=510;c.fillStyle='#ffffff';for(const t of titles){fit(c,t,W-160,36,'600');c.fillText(t,80,ty);ty+=52;}
+  const qy=Math.max(ty+20,600),qs=620,qx=(W-qs)/2;
+  c.fillStyle='#ffffff';c.shadowColor='#00000055';c.shadowBlur=30;rr(c,qx-30,qy,qs+60,qs+60,36);c.fill();c.shadowBlur=0;
+  c.imageSmoothingEnabled=false;c.drawImage(qr,qx,qy+30,qs,qs);c.imageSmoothingEnabled=true;
+  const url=$('urlTab')?.getAttribute('aria-pressed')==='true';
+  c.fillStyle='#ffffff';c.textAlign='center';c.font='600 34px "Noto Sans TC","PingFang TC",sans-serif';
+  c.fillText(url?'掃描開啟我的電子名片':'掃描加入聯絡人',W/2,qy+qs+130);
+  c.fillStyle='#a9c8ee';c.font='400 22px "Noto Sans TC",sans-serif';
+  const comp=$('companyFooter')?.textContent||'三立電視股份有限公司';c.fillText(comp,W/2,H-70);c.textAlign='left';
+  return cv;
+}
+document.addEventListener('click',async e=>{
+  const btn=e.target.closest&&e.target.closest('#downloadQr');if(!btn)return;
+  const qr=$('qrMount').querySelector('canvas');if(!qr)return;
+  e.stopImmediatePropagation();e.preventDefault();
+  try{const cv=await compose(qr);cv.toBlob(b=>{if(!b)return;const u=URL.createObjectURL(b),a=document.createElement('a');
+    const url=$('urlTab')?.getAttribute('aria-pressed')==='true';
+    a.href=u;a.download=(($('personName')?.textContent||'名片').trim())+'-'+(url?'名片網址':'聯絡資料')+'-QR.png';a.hidden=true;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),15000);
+    const t=$('toast');if(t){t.textContent='QR Code 名片圖已提供下載。';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}},'image/png');}
+  catch(err){console.error(err);}
+},true);
+})();</script>
 </body>
 </html>
